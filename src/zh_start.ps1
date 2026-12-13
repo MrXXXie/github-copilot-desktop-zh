@@ -149,7 +149,8 @@ if (Get-Process github -ErrorAction SilentlyContinue) {
 }
 
 if (-not (Get-Process github -ErrorAction SilentlyContinue)) {
-  $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port"
+  # --lang=zh-CN 让 WebView2 原生右键菜单(复制/粘贴/检查元素等)也显示中文
+  $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$Port --lang=zh-CN"
   Start-Process -FilePath $appExe | Out-Null
   Log ("已用调试端口 " + $Port + " 启动应用")
   for ($i = 0; $i -lt 40; $i++) {

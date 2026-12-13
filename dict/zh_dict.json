@@ -639,5 +639,20 @@
  "Share feedback, Control + Enter": "分享反馈,Control + Enter",
  "Open voice settings": "打开语音设置",
  "A speech-to-text model is required to record. Download a model to get started.": "录制需要语音转文字模型。请先下载模型。",
- "A speech-to-text model is required to record": "录制需要语音转文字模型"
+ "A speech-to-text model is required to record": "录制需要语音转文字模型",
+ "Paste": "粘贴",
+ "Paste as text": "粘贴为纯文本",
+ "Markdown source": "Markdown 源码",
+ "Cut": "剪切",
+ "Copy": "复制",
+ "Select all": "全选",
+ "Redo": "重做",
+ "Translate": "翻译",
+ "Writing tools": "写作工具",
+ "Show spelling and grammar": "显示拼写和语法",
+ "Look up": "查询",
+ "Search with Copilot": "使用 Copilot 搜索",
+ "Add to dictionary": "添加到词典",
+ "Speech": "语音输入",
+ "Emoji & Symbols": "表情与符号"
 }

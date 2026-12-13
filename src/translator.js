@@ -62,6 +62,27 @@
     let hit = null;
     for (const v of variants) { if (dict[v]) { hit = dict[v]; break; } }
     if (hit) return m[1] + decorate(hit) + m[3];
+
+    // 右键菜单等:"Paste Ctrl V" / "Paste as text Ctrl Shift V"
+    // 拆成"文案 + 快捷键",只翻译文案部分,快捷键原样保留
+    const kb = /^(.*?)\s{1,}((?:Ctrl|Control|Shift|Alt|Cmd|Command|Option|⌘|⇧|⏎|←|→|↑|↓)(?:\s*\+\s*[\w\.,\[\]\\'/\-⌘⇧⏎←→↑↓]+)*)\s*$/.exec(core);
+    if (kb) {
+      const label = kb[1].trim();
+      const shortcut = kb[2];
+      let zh = null;
+      const lv = [label];
+      if (label.includes('…')) lv.push(label.replace(/…/g, '...'));
+      if (label.includes('...')) lv.push(label.replace(/\.\.\./g, '…'));
+      for (const v of lv) { if (dict[v]) { zh = dict[v]; break; } }
+      if (!zh) {
+        for (const [re, repl] of rules) {
+          re.lastIndex = 0;
+          if (re.test(label)) { const o = label.replace(re, repl); if (o !== label) { zh = o; break; } }
+        }
+      }
+      if (zh) return m[1] + decorate(zh) + ' ' + shortcut + m[3];
+    }
+
     for (const [re, repl] of rules) {
       if (re.test(core)) {
         const out = core.replace(re, repl);
