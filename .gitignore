@@ -1,0 +1,15 @@
+# 运行时产物
+logs/
+preview/
+
+# 生成的快捷方式(含本机绝对路径)
+*.lnk
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
+desktop.ini
