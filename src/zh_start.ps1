@@ -128,8 +128,9 @@ function Start-Watchdog {
 function Start-Daemon([string]$nodeExe) {
   if (Test-Daemon) { Log '注入守护进程已在运行'; return }
   $env:CDP_PORT = "$Port"
+  $injectScript = Join-Path $srcDir 'inject.mjs'
   Start-Process -FilePath $nodeExe `
-    -ArgumentList (Join-Path $srcDir 'inject.mjs'), '--watch' `
+    -ArgumentList @('"' + $injectScript + '"', '--watch') `
     -WorkingDirectory $root -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $logDir 'daemon.out.log') `
     -RedirectStandardError (Join-Path $logDir 'daemon.err.log') | Out-Null

@@ -99,7 +99,8 @@ while ($true) {
       if ($portOn) {
         if ($injectors.Count -eq 0) {
           $env:CDP_PORT = "$Port"
-          Start-Process -FilePath $nodeExe -ArgumentList (Join-Path $srcDir 'inject.mjs'), '--watch' `
+          $injectScript = Join-Path $srcDir 'inject.mjs'
+          Start-Process -FilePath $nodeExe -ArgumentList @('"' + $injectScript + '"', '--watch') `
             -WorkingDirectory $root -WindowStyle Hidden `
             -RedirectStandardOutput (Join-Path $logDir 'daemon.out.log') `
             -RedirectStandardError (Join-Path $logDir 'daemon.err.log') | Out-Null
