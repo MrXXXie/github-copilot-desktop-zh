@@ -37,8 +37,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\src\zh_start.ps1
 
 启动器会自动:找到 `github.exe` → 带调试端口拉起应用 → 后台常驻注入进程 → 校验是否生效。
 
-> **注意**:直接点 Copilot 原来的图标启动,界面仍然是英文(没有开放调试端口)。
-> 这种情况再运行一次启动器,它会提示并帮你重启成中文。
+> **关于从原图标启动**:直接点 Copilot 原来的图标启动,因为没有开放调试端口,界面会先显示英文。
+> 启动器会拉起一个**看门狗**常驻后台,检测到这种情况会**自动重启为汉化模式**(约 20~30 秒后界面变中文),
+> 无需你手动干预。想立即生效,也可以再运行一次启动器。
 
 ## 工作原理
 
@@ -46,6 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\src\zh_start.ps1
 zh_start.ps1
   └─ 以 WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333 启动 github.exe
         └─ WebView2 内核开放 CDP(仅监听 127.0.0.1)
+        ├─ watchdog.ps1 常驻看门狗:发现应用无调试端口就自动重启为汉化模式
               ▲
               │  CDP (WebSocket)
         inject.mjs --watch  ── 注入 translator.js
@@ -68,10 +70,11 @@ src/
   translator.js          页面内翻译层(词典匹配 / 属性翻译 / 日期本地化 / 观察器)
   inject.mjs             CDP 注入 + 守护(--watch)
   zh_start.ps1           启动器:探测应用与 Node、拉起应用与守护进程
+  watchdog.ps1           常驻看门狗:任何方式启动都自动接管为汉化模式
   zh_start.cmd           无窗口调用 zh_start.ps1
   install_autostart.ps1  生成快捷方式 + 开机自启
 dict/
-  zh_dict.json           中文词典(624 条)
+  zh_dict.json           中文词典(656 条)
   extra.zh.json          你的补充词条(优先级更高,重新启动即生效)
 tools/
   cdp.mjs                轻量 CDP 客户端(targets / eval / shot / scripts)
@@ -101,7 +104,8 @@ node tools/cdp.mjs evalfile tools/probe_leftover.js
 ## 常见问题
 
 **Q:双击原图标后还是英文?**
-A:是的,汉化依赖启动时开放的调试端口。请用本项目的快捷方式启动。
+A:汉化依赖调试端口。启动器拉起的看门狗会在约 20~30 秒内检测到并自动重启为汉化模式;
+   想立刻生效就再跑一次启动器。
 
 **Q:应用升级后变回英文?**
 A:老词条仍生效,升级新增的文案需要补词条;启动器会自动整页重载让新词典生效。
@@ -118,8 +122,9 @@ A:不支持。脚本和路径探测都是按 Windows + WebView2 写的。
 ## 卸载 / 还原
 
 1. 删除 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\GitHub Copilot 中文.lnk`
-2. 结束命令行中包含 `inject.mjs` 的 `node.exe` 进程(任务管理器)
-3. 之后用原图标启动即为英文原版
+2. 结束命令行中包含 `watchdog.ps1` 的 `powershell.exe` 进程(**先关这个**)
+3. 结束命令行中包含 `inject.mjs` 的 `node.exe` 进程
+4. 之后用原图标启动即为英文原版
 
 本项目**没有修改 GitHub Copilot 的任何文件**,不需要"卸载"。
 

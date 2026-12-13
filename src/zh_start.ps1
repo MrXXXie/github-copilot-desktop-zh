@@ -109,6 +109,22 @@ function Test-Daemon {
     Where-Object { $_.CommandLine -and $_.CommandLine -match 'inject\.mjs' })
 }
 
+function Test-Watchdog {
+  $procs = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -and $_.CommandLine -match '\-File\s+"?[^\s"]*watchdog\.ps1' })
+  return ($procs.Count -gt 0)
+}
+
+function Start-Watchdog {
+  if (Test-Watchdog) { Log '看门狗已在运行'; return }
+  $wd = Join-Path $srcDir 'watchdog.ps1'
+  if (Test-Path $wd) {
+    Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" `
+      -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File', ('"' + $wd + '"')) `
+      -WorkingDirectory $root -WindowStyle Hidden | Out-Null
+    Log '已启动看门狗(常驻,自动修正启动方式)'
+  }
+}
 function Start-Daemon([string]$nodeExe) {
   if (Test-Daemon) { Log '注入守护进程已在运行'; return }
   $env:CDP_PORT = "$Port"
@@ -161,5 +177,6 @@ if (-not (Get-Process github -ErrorAction SilentlyContinue)) {
 }
 
 Start-Daemon $nodeExe
+Start-Watchdog
 Start-Sleep -Seconds 2
 if (Test-DebugPort) { Log '完成:中文界面已生效' } else { Log '调试端口不可用,请查看 logs\daemon.err.log' }
