@@ -1,4 +1,4 @@
-﻿# GitHub Copilot 桌面版 · 简体中文补丁
+# GitHub Copilot 桌面版 · 简体中文补丁
 
 > GitHub Copilot 的 Windows 桌面版**没有中文界面**(v1.7.0 的 `github.exe` 里 0 处 `zh-CN` 字串)。
 > 这个项目用 **运行时注入** 把界面文案换成简体中文:不修改任何程序文件,不碰你的聊天内容和代码。
